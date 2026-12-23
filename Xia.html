@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Xia</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display, Great Vibes, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-burgundy-dark: #1a0d12;
+      --bg-burgundy-mid: #2c1018;
+      --bg-pine: #0f1c18;
+      --gold-light: #fae6a2;
+      --gold-mid: #d4af37;
+      --gold-deep: #9c7320;
+      --crimson-velvet: #8c1630;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(212, 175, 55, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 82% 24%, rgba(168, 36, 64, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
+        linear-gradient(150deg, #1a0d12 0%, #2c1018 46%, #0f1c18 100%);
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      color: #fdf6ec;
+      position: relative;
+      margin: 0;
+    }
+
+    .font-serif-poem { font-family: 'Playfair Display', Georgia, serif; }
+    .font-script { font-family: 'Great Vibes', cursive; }
+
+    /* Warm Golden Bokeh Glows */
+    .bokeh {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+      z-index: 0;
+      animation: bokehDrift ease-in-out infinite alternate;
+    }
+    @keyframes bokehDrift {
+      0% { transform: translate(0, 0) scale(1); opacity: var(--min-op, 0.18); }
+      100% { transform: translate(18px, -22px) scale(1.12); opacity: var(--max-op, 0.42); }
+    }
+
+    /* Falling Snowflakes */
+    .snowflake {
+      position: fixed;
+      top: -16px;
+      pointer-events: none;
+      color: rgba(255, 248, 235, 0.85);
+      z-index: 1;
+      user-select: none;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: var(--flake-op, 0.75); }
+      85% { opacity: var(--flake-op, 0.65); }
+      100% { transform: translateY(110dvh) translateX(var(--flake-drift, 32px)) rotate(360deg); opacity: 0; }
+    }
+
+    /* Ambient Floating Mini Sparkles & Hearts */
+    .ambient-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(102dvh) translateX(0) scale(0.7); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-10dvh) translateX(22px) scale(1.1); opacity: 0; }
+    }
+
+    /* Gift Box Halo & Trigger */
+    .gift-halo {
+      position: absolute;
+      inset: -18%;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(245, 208, 108, 0.36) 0%,
+        rgba(212, 175, 55, 0.16) 38%,
+        rgba(140, 22, 48, 0.08) 62%,
+        transparent 75%
+      );
+      filter: blur(18px);
+      animation: haloPulse 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .gift-trigger {
+      animation: giftBreathe 3.4s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    @keyframes giftBreathe {
+      0%, 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 26px 38px rgba(0, 0, 0, 0.6)); }
+      50% { transform: translateY(-9px) scale(1.025); filter: drop-shadow(0 36px 46px rgba(212, 175, 55, 0.25)); }
+    }
+    .gift-trigger:hover { animation-play-state: paused; transform: scale(1.06); }
+    .gift-trigger:active { transform: scale(0.96); }
+
+    .gift-stage {
+      transition: opacity 0.6s ease 0.28s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
+    }
+    .gift-stage.opened { opacity: 0; transform: scale(1.22); pointer-events: none; }
+
+    .gift-lid-group {
+      transform-origin: 120px 84px;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease 0.1s;
+    }
+    .gift-stage.opened .gift-lid-group {
+      transform: translateY(-108px) rotate(-18deg) scale(1.08);
+      opacity: 0;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); opacity: 0.9; }
+      50% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); opacity: 1; }
+    }
+    .hint-badge {
+      animation: softPulse 2.4s ease-in-out infinite;
+      touch-action: manipulation;
+    }
+
+    .burst-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: burstOut var(--dur, 1.35s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes burstOut {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+      75% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(var(--s, 1)) rotate(var(--rot, 24deg)); }
+    }
+
+    .letter-stage {
+      opacity: 0;
+      transform: translateY(42px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.75s ease 0.35s, transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+    }
+    .letter-stage.visible { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+    .parchment-card {
+      background:
+        radial-gradient(circle at top left, rgba(212, 175, 55, 0.14), transparent 52%),
+        radial-gradient(circle at bottom right, rgba(140, 22, 48, 0.08), transparent 52%),
+        linear-gradient(180deg, #fffcf5 0%, #f8eedc 55%, #f4e6ce 100%);
+      box-shadow:
+        0 34px 80px -16px rgba(0, 0, 0, 0.72),
+        0 0 48px rgba(212, 175, 55, 0.16),
+        inset 0 0 0 1px rgba(190, 148, 66, 0.4);
+      position: relative;
+    }
+
+    .stanza-block {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .letter-stage.visible .stanza-block { opacity: 1; transform: translateY(0); }
+    .letter-stage.visible .stanza-1 { transition-delay: 0.65s; }
+    .letter-stage.visible .stanza-2 { transition-delay: 0.9s; }
+    .letter-stage.visible .stanza-3 { transition-delay: 1.15s; }
+    .letter-stage.visible .stanza-4 { transition-delay: 1.4s; }
+    .letter-stage.visible .stanza-5 { transition-delay: 1.65s; }
+    .letter-stage.visible .gallery-block { transition-delay: 1.9s; }
+    .letter-stage.visible .closing-block { transition-delay: 2.15s; }
+
+    .polaroid-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fbf5e9 100%);
+      box-shadow:
+        0 14px 28px -10px rgba(45, 10, 18, 0.28),
+        0 2px 6px rgba(140, 22, 48, 0.08),
+        inset 0 0 0 1px rgba(212, 175, 55, 0.25);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-6px) scale(1.03) !important;
+      box-shadow:
+        0 22px 38px -10px rgba(45, 10, 18, 0.38),
+        0 0 22px rgba(212, 175, 55, 0.28),
+        inset 0 0 0 1px rgba(212, 175, 55, 0.55);
+      z-index: 10;
+    }
+
+    .polaroid-tape {
+      background: linear-gradient(135deg, rgba(247, 226, 154, 0.72), rgba(212, 175, 55, 0.42));
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(2px);
+    }
+
+    .polaroid-tilt-left { transform: rotate(-2.4deg); }
+    .polaroid-tilt-center { transform: rotate(1.1deg); }
+    .polaroid-tilt-right { transform: rotate(2.5deg); }
+    .polaroid-tilt-left-sm { transform: rotate(-1.6deg); }
+
+    @keyframes heartGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(185, 28, 60, 0.55)); }
+      50% { transform: scale(1.18); filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.8)); }
+    }
+    .glowing-heart { display: inline-block; animation: heartGlow 1.9s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-rose-950">
+
+  <!-- Background Atmosphere Layers -->
+  <div id="bokeh-layer" aria-hidden="true"></div>
+  <div id="snow-layer" aria-hidden="true"></div>
+  <div id="ambient-layer" aria-hidden="true"></div>
+
+  <!-- Main Interactive Container -->
+  <main class="relative z-10 min-h-[100dvh] w-full flex flex-col items-center justify-center px-4 py-10 sm:px-6 sm:py-12">
+
+    <!-- STATE 1: CLOSED INTERACTIVE CHRISTMAS GIFT BOX -->
+    <section
+      id="gift-stage"
+      class="gift-stage fixed inset-0 flex flex-col items-center justify-center px-6 text-center z-20"
+    >
+      <p
+        id="gift-prompt"
+        class="font-serif-poem italic text-lg sm:text-xl md:text-2xl text-amber-100/95 tracking-wide mb-6 max-w-md drop-shadow"
+      >
+        May munting regalo ako para sa'yo, Aking Xia...
+      </p>
+
+      <div class="relative flex items-center justify-center">
+        <div class="gift-halo" aria-hidden="true"></div>
+
+        <button
+          id="open-gift-btn"
+          type="button"
+          aria-label="Pindutin ang regalo para buksan"
+          class="gift-trigger relative focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/60 rounded-3xl p-2 cursor-pointer"
+        >
+          <svg
+            class="w-60 h-60 sm:w-72 sm:h-72 md:w-80 md:h-80"
+            viewBox="0 0 240 240"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="boxFront" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9e1b37" />
+                <stop offset="52%" stop-color="#741026" />
+                <stop offset="100%" stop-color="#4b0817" />
+              </linearGradient>
+              <linearGradient id="boxSideShade" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#420714" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#420714" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="lidGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#b42444" />
+                <stop offset="58%" stop-color="#7f132b" />
+                <stop offset="100%" stop-color="#560a1b" />
+              </linearGradient>
+              <linearGradient id="goldRibbonV" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#9d7320" />
+                <stop offset="28%" stop-color="#f7e29a" />
+                <stop offset="55%" stop-color="#d4af37" />
+                <stop offset="82%" stop-color="#fceab0" />
+                <stop offset="100%" stop-color="#8b6318" />
+              </linearGradient>
+              <linearGradient id="goldRibbonH" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f9e6a2" />
+                <stop offset="50%" stop-color="#d4af37" />
+                <stop offset="100%" stop-color="#8e6519" />
+              </linearGradient>
+              <linearGradient id="goldBowLoop" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff0bc" />
+                <stop offset="45%" stop-color="#d9b43b" />
+                <stop offset="100%" stop-color="#8f6618" />
+              </linearGradient>
+              <radialGradient id="boxInnerGlow" cx="50%" cy="20%" r="70%">
+                <stop offset="0%" stop-color="#ffe89c" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#d4af37" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <ellipse cx="120" cy="218" rx="84" ry="12" fill="#0d0407" opacity="0.65" />
+            <rect x="40" y="98" width="160" height="114" rx="10" fill="url(#boxFront)" />
+            <rect x="40" y="98" width="24" height="114" rx="10" fill="url(#boxSideShade)" />
+            <rect x="40" y="98" width="160" height="14" fill="#25040b" opacity="0.52" />
+            <rect x="44" y="98" width="152" height="5" fill="url(#boxInnerGlow)" opacity="0.35" />
+            <rect x="40" y="146" width="160" height="18" fill="url(#goldRibbonH)" opacity="0.95" />
+            <rect x="105" y="98" width="30" height="114" fill="url(#goldRibbonV)" />
+            <circle cx="56" cy="196" r="2.5" fill="#fae6a2" opacity="0.55" />
+            <circle cx="184" cy="196" r="2.5" fill="#fae6a2" opacity="0.55" />
+
+            <g class="gift-lid-group">
+              <path d="M120 68 C94 26 56 38 66 64 C72 78 98 74 120 68 Z" fill="url(#goldBowLoop)" stroke="#7d5812" stroke-width="1" />
+              <path d="M120 68 C146 26 184 38 174 64 C168 78 142 74 120 68 Z" fill="url(#goldBowLoop)" stroke="#7d5812" stroke-width="1" />
+              <path d="M120 68 C86 14 38 34 56 64 C66 80 96 75 120 68 Z" fill="url(#goldBowLoop)" stroke="#855e14" stroke-width="1.2" />
+              <path d="M120 68 C154 14 202 34 184 64 C174 80 144 75 120 68 Z" fill="url(#goldBowLoop)" stroke="#855e14" stroke-width="1.2" />
+              <path d="M114 63 C90 32 62 40 70 59" stroke="#fff7d6" stroke-width="2.4" stroke-linecap="round" opacity="0.78" fill="none" />
+              <path d="M126 63 C150 32 178 40 170 59" stroke="#fff7d6" stroke-width="2.4" stroke-linecap="round" opacity="0.78" fill="none" />
+              <rect x="106" y="54" width="28" height="24" rx="7" fill="url(#goldRibbonV)" stroke="#7c5612" stroke-width="1.2" />
+              <rect x="28" y="72" width="184" height="32" rx="8" fill="url(#lidGrad)" />
+              <rect x="34" y="73" width="172" height="3.5" rx="2" fill="#e58ca1" opacity="0.28" />
+              <rect x="105" y="72" width="30" height="32" fill="url(#goldRibbonV)" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <button
+        id="hint-open-btn"
+        type="button"
+        class="hint-badge mt-6 inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-[#2b0f17]/75 backdrop-blur-sm px-5 py-2.5 text-xs sm:text-sm font-medium text-amber-100 tracking-wide transition hover:bg-[#3e1621]/90 cursor-pointer"
+      >
+        <span>Pindutin ang regalo para buksan</span>
+        <span aria-hidden="true">✨</span>
+      </button>
+    </section>
+
+    <!-- STATE 2: REVEALED PARCHMENT LETTER CARD & POEM -->
+    <section
+      id="letter-stage"
+      class="letter-stage w-full max-w-3xl mx-auto my-auto hidden"
+      aria-live="polite"
+    >
+      <article class="parchment-card rounded-3xl px-6 py-10 sm:px-12 sm:py-14 text-center text-[#3c1922] border border-amber-500/35">
+
+        <div class="pointer-events-none absolute inset-3 sm:inset-4 rounded-2xl border border-amber-600/30" aria-hidden="true"></div>
+
+        <!-- Top Divider -->
+        <div class="relative flex items-center justify-center gap-3 mb-5" aria-hidden="true">
+          <span class="h-[1px] w-12 sm:w-20 bg-gradient-to-r from-transparent to-amber-600/70"></span>
+          <svg class="w-12 h-7" viewBox="0 0 64 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 18 C16 10 8 12 6 18 C12 20 18 22 24 18 Z" fill="#1e4d3b" />
+            <path d="M40 18 C48 10 56 12 58 18 C52 20 46 22 40 18 Z" fill="#1e4d3b" />
+            <path d="M32 25 C32 25 22 18.6 22 12.2 C22 8.8 24.7 6.5 27.6 6.5 C29.5 6.5 31.1 7.6 32 9.1 C32.9 7.6 34.5 6.5 36.4 6.5 C39.3 6.5 42 8.8 42 12.2 C42 18.6 32 25 32 25 Z" fill="#9e1b37" stroke="#d4af37" stroke-width="1" />
+            <circle cx="20" cy="21" r="2" fill="#d4af37" />
+            <circle cx="44" cy="21" r="2" fill="#d4af37" />
+          </svg>
+          <span class="h-[1px] w-12 sm:w-20 bg-gradient-to-l from-transparent to-amber-600/70"></span>
+        </div>
+
+        <h1 class="font-script text-4xl sm:text-5xl md:text-6xl text-[#7a1228] leading-tight mb-2 text-center">
+          Aking Xia
+        </h1>
+
+        <p class="font-serif-poem italic text-sm sm:text-base text-[#7c5338] max-w-md mx-auto mb-8">
+          Isang munting tula na puno ng pagmamahal at lambing para sa'yo.
+        </p>
+
+        <!-- Exact 5-Stanza Poem -->
+        <div class="relative font-serif-poem text-[15px] sm:text-lg leading-relaxed sm:leading-[1.9] text-[#35161f] space-y-6 sm:space-y-7 max-w-xl mx-auto">
+          <div class="stanza-block stanza-1">
+            <p>
+              Aking Xia, wala nang hinahangad,<br />
+              Ikaw lang ang nag-iisa, walang kahalintulad,<br />
+              Pag-ibig ko’y totoo, marahan at banayad,<br />
+              Nais kang makasama, sa habang-buhay na palad.
+            </p>
+          </div>
+          <div class="flex items-center justify-center text-amber-600/70 text-xs tracking-widest" aria-hidden="true">✦ &nbsp; ❦ &nbsp; ✦</div>
+
+          <div class="stanza-block stanza-2">
+            <p>
+              Iniirog kita, ngayon at kailanman,<br />
+              Laging buhay sa isip ating pagmamahalan,<br />
+              Sa hirap at unawa, sa munting tampuhan,<br />
+              Ikaw pa rin, Xia, ang aking kasiyahan.
+            </p>
+          </div>
+          <div class="flex items-center justify-center text-amber-600/70 text-xs tracking-widest" aria-hidden="true">✦ &nbsp; ❦ &nbsp; ✦</div>
+
+          <div class="stanza-block stanza-3">
+            <p>
+              Sa mga sandaling ako’y lubos na lugmok,<br />
+              Nandiyan ka pa rin, sa’kin ay nakatutok,<br />
+              Kahit mahanap pa sa pinakamadilim na sulok,<br />
+              Di ka lumisan, inangat mo ’ko sa tuktok.
+            </p>
+          </div>
+          <div class="flex items-center justify-center text-amber-600/70 text-xs tracking-widest" aria-hidden="true">✦ &nbsp; ❦ &nbsp; ✦</div>
+
+          <div class="stanza-block stanza-4">
+            <p>
+              Ngayong Pasko ika'y aking binabati,<br />
+              Hindi man magkatabi, nais mahagkan ang labi,<br />
+              Maligayang Pasko, manigong bagong taon na may ngiti,<br />
+              Magsama na tayo muli, ikaw pa rin ang pinipili.
+            </p>
+          </div>
+          <div class="flex items-center justify-center text-amber-600/70 text-xs tracking-widest" aria-hidden="true">✦ &nbsp; ❦ &nbsp; ✦</div>
+
+          <div class="stanza-block stanza-5">
+            <p>
+              Sa mga araw na nais kang makasama’t makalampas,<br />
+              Mga usapang di nalilimutan, sa puso’y wagas,<br />
+              Kwentong nagbibigay-sigla, buhay ko’y pinapaliwanag at pinapalakas,<br />
+              Sa bawat punta, lambing mo’y laging walang kupas.
+            </p>
+          </div>
+        </div>
+
+        <!-- Polaroid Photo Memory Gallery -->
+        <div class="stanza-block gallery-block relative mt-12 pt-9 border-t border-amber-600/30">
+          <div class="flex items-center justify-center gap-3 mb-7" aria-hidden="true">
+            <span class="h-[1px] w-10 sm:w-16 bg-gradient-to-r from-transparent to-amber-600/60"></span>
+            <span class="text-xs tracking-[0.22em] uppercase text-[#8c6222] font-semibold">Mga Alaala</span>
+            <span class="h-[1px] w-10 sm:w-16 bg-gradient-to-l from-transparent to-amber-600/60"></span>
+          </div>
+
+          <!-- Section A: Mga Larawan Namin -->
+          <div class="mb-10">
+            <h2 class="font-script text-3xl sm:text-4xl text-[#7a1228] mb-1">Mga Larawan Namin</h2>
+            <p class="text-[11px] sm:text-xs text-[#7c5338] mb-5">Mga sandaling magkasama tayo</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-5 px-2 sm:px-0">
+              <div class="polaroid-card polaroid-tilt-left relative rounded-lg p-2.5 pb-10 mx-auto w-full max-w-[240px]">
+                <div class="polaroid-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-14 h-4 rounded-sm -rotate-2" aria-hidden="true"></div>
+                <div class="aspect-[4/4.3] w-full overflow-hidden rounded bg-[#f5e7d2] border border-amber-700/20 flex items-center justify-center">
+                  <img src="zzxczx.JPG" class="h-full w-full object-cover" alt="Larawan 1" />
+                </div>
+              </div>
+
+              <div class="polaroid-card polaroid-tilt-center relative rounded-lg p-2.5 pb-10 mx-auto w-full max-w-[240px]">
+                <div class="polaroid-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-14 h-4 rounded-sm rotate-1" aria-hidden="true"></div>
+                <div class="aspect-[4/4.3] w-full overflow-hidden rounded bg-[#f5e7d2] border border-amber-700/20 flex items-center justify-center">
+                  <img src="asdxzczx.jpg" class="h-full w-full object-cover" alt="Larawan 2" />
+                </div>
+              </div>
+
+              <div class="polaroid-card polaroid-tilt-right relative rounded-lg p-2.5 pb-10 mx-auto w-full max-w-[240px]">
+                <div class="polaroid-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-14 h-4 rounded-sm rotate-2" aria-hidden="true"></div>
+                <div class="aspect-[4/4.3] w-full overflow-hidden rounded bg-[#f5e7d2] border border-amber-700/20 flex items-center justify-center">
+                  <img src="IMG_0581.JPG" class="h-full w-full object-cover" alt="Larawan 3" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B: Ang Aking Xia -->
+          <div>
+            <h2 class="font-script text-3xl sm:text-4xl text-[#7a1228] mb-1">Ang Aking Xia</h2>
+            <p class="text-[11px] sm:text-xs text-[#7c5338] mb-5">Ikaw lang, ang pinakamaganda sa paningin ko</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-5 px-2 sm:px-0">
+              <div class="polaroid-card polaroid-tilt-left-sm relative rounded-lg p-2.5 pb-10 mx-auto w-full max-w-[240px]">
+                <div class="polaroid-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-14 h-4 rounded-sm -rotate-1" aria-hidden="true"></div>
+                <div class="aspect-[4/4.3] w-full overflow-hidden rounded bg-[#f5e7d2] border border-amber-700/20 flex items-center justify-center">
+                  <img src="sadasdas.jpg" class="h-full w-full object-cover" alt="Larawan 4" />
+                </div>
+              </div>
+
+              <div class="polaroid-card polaroid-tilt-center relative rounded-lg p-2.5 pb-10 mx-auto w-full max-w-[240px]">
+                <div class="polaroid-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-14 h-4 rounded-sm rotate-2" aria-hidden="true"></div>
+                <div class="aspect-[4/4.3] w-full overflow-hidden rounded bg-[#f5e7d2] border border-amber-700/20 flex items-center justify-center">
+                  <img src="asdxzcxz.jpg" class="h-full w-full object-cover" alt="Larawan 5" />
+                </div>
+              </div>
+
+              <div class="polaroid-card polaroid-tilt-right relative rounded-lg p-2.5 pb-10 mx-auto w-full max-w-[240px]">
+                <div class="polaroid-tape absolute -top-2.5 left-1/2 -translate-x-1/2 w-14 h-4 rounded-sm -rotate-2" aria-hidden="true"></div>
+                <div class="aspect-[4/4.3] w-full overflow-hidden rounded bg-[#f5e7d2] border border-amber-700/20 flex items-center justify-center">
+                  <img src="qweqweqw.jpg" class="h-full w-full object-cover" alt="Larawan 6" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Romantic Closing Footer -->
+        <div class="stanza-block closing-block relative mt-10 pt-7 border-t border-amber-600/30">
+          <p class="font-serif-poem italic text-base sm:text-lg text-[#6e1327] font-medium">
+            Maligayang Pasko at Manigong Bagong Taon, Asawa ko.
+          </p>
+          <div class="mt-2 flex items-center justify-center gap-2">
+            <span class="glowing-heart text-lg sm:text-xl" aria-hidden="true">❤️</span>
+          </div>
+          <p class="font-script text-3xl sm:text-4xl text-[#8c1630] mt-2">
+            — Nagmamahal, Oms.
+          </p>
+        </div>
+
+        <!-- Close / Reset Button -->
+        <div class="relative mt-9 flex flex-wrap items-center justify-center gap-3">
+          <button
+            id="close-gift-btn"
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full bg-[#6b1024] hover:bg-[#84152e] text-amber-50 text-xs sm:text-sm font-medium px-5 py-2.5 shadow-md transition active:scale-95 cursor-pointer"
+          >
+            <span aria-hidden="true">🎁</span>
+            <span>Isara Muli ang Regalo</span>
+          </button>
+        </div>
+
+      </article>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const bokehLayer = document.getElementById('bokeh-layer');
+      const snowLayer = document.getElementById('snow-layer');
+      const ambientLayer = document.getElementById('ambient-layer');
+
+      const giftStage = document.getElementById('gift-stage');
+      const letterStage = document.getElementById('letter-stage');
+      const openGiftBtn = document.getElementById('open-gift-btn');
+      const hintOpenBtn = document.getElementById('hint-open-btn');
+      const closeGiftBtn = document.getElementById('close-gift-btn');
+
+      let isOpening = false;
+
+      function initBokeh() {
+        const count = window.innerWidth < 640 ? 8 : 14;
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'bokeh';
+          const size = Math.random() * 110 + 45;
+          dot.style.width = size + 'px';
+          dot.style.height = size + 'px';
+          dot.style.left = Math.random() * 100 + 'vw';
+          dot.style.top = Math.random() * 100 + 'vh';
+          dot.style.background =
+            i % 3 === 0
+              ? 'radial-gradient(circle, rgba(248, 224, 145, 0.28), transparent 70%)'
+              : 'radial-gradient(circle, rgba(212, 175, 55, 0.18), transparent 70%)';
+          dot.style.setProperty('--min-op', (Math.random() * 0.15 + 0.1).toFixed(2));
+          dot.style.setProperty('--max-op', (Math.random() * 0.22 + 0.25).toFixed(2));
+          dot.style.animationDuration = Math.random() * 6 + 6 + 's';
+          dot.style.animationDelay = Math.random() * 4 + 's';
+          bokehLayer.appendChild(dot);
+        }
+      }
+
+      function initSnow() {
+        const count = window.innerWidth < 640 ? 28 : 44;
+        const symbols = ['❄', '❅', '•', '·'];
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement('span');
+          flake.className = 'snowflake';
+          const isDot = Math.random() > 0.35;
+          flake.textContent = isDot ? '•' : symbols[Math.floor(Math.random() * 2)];
+          flake.style.fontSize = (isDot ? Math.random() * 7 + 4 : Math.random() * 10 + 8) + 'px';
+          flake.style.left = Math.random() * 100 + 'vw';
+          flake.style.setProperty('--flake-op', (Math.random() * 0.45 + 0.3).toFixed(2));
+          flake.style.setProperty('--flake-drift', Math.random() * 60 - 30 + 'px');
+          flake.style.animationDuration = Math.random() * 9 + 8 + 's';
+          flake.style.animationDelay = Math.random() * 10 + 's';
+          snowLayer.appendChild(flake);
+        }
+      }
+
+      function initAmbient() {
+        const items = ['✦', '✧', '♥'];
+        const count = window.innerWidth < 640 ? 10 : 16;
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'ambient-float';
+          const sym = items[i % items.length];
+          el.textContent = sym;
+          el.style.left = Math.random() * 100 + 'vw';
+          el.style.fontSize = Math.random() * 9 + 9 + 'px';
+          el.style.color = sym === '♥' ? 'rgba(214, 72, 102, 0.55)' : 'rgba(247, 226, 154, 0.65)';
+          el.style.animationDuration = Math.random() * 10 + 12 + 's';
+          el.style.animationDelay = Math.random() * 12 + 's';
+          ambientLayer.appendChild(el);
+        }
+      }
+
+      function spawnBurst(originX, originY) {
+        const symbols = ['✨', '✦', '♥', '❤', '❄', '•'];
+        const colors = ['#fae6a2', '#d4af37', '#fff6dc', '#c92a4c', '#f59e0b'];
+        const count = 42;
+
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('span');
+          p.className = 'burst-particle';
+          const sym = symbols[Math.floor(Math.random() * symbols.length)];
+          p.textContent = sym;
+          p.style.left = originX + 'px';
+          p.style.top = originY + 'px';
+          p.style.fontSize = Math.random() * 14 + 10 + 'px';
+          p.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const dist = Math.random() * 210 + 80;
+          p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+          p.style.setProperty('--ty', Math.sin(angle) * dist - 45 + 'px');
+          p.style.setProperty('--s', (Math.random() * 0.8 + 0.6).toFixed(2));
+          p.style.setProperty('--rot', (Math.random() * 90 - 45).toFixed(0) + 'deg');
+          p.style.setProperty('--dur', (Math.random() * 0.6 + 1.05).toFixed(2) + 's');
+
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 1700);
+        }
+      }
+
+      function openGift() {
+        if (isOpening) return;
+        isOpening = true;
+
+        const rect = openGiftBtn.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        giftStage.classList.add('opened');
+
+        letterStage.classList.remove('hidden');
+        void letterStage.offsetWidth;
+        letterStage.classList.add('visible');
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => {
+          giftStage.classList.add('hidden');
+          isOpening = false;
+        }, 900);
+      }
+
+      function closeGift() {
+        letterStage.classList.remove('visible');
+        setTimeout(() => {
+          letterStage.classList.add('hidden');
+          giftStage.classList.remove('hidden');
+          void giftStage.offsetWidth;
+          giftStage.classList.remove('opened');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 550);
+      }
+
+      openGiftBtn.addEventListener('click', openGift);
+      hintOpenBtn.addEventListener('click', openGift);
+      closeGiftBtn.addEventListener('click', closeGift);
+
+      initBokeh();
+      initSnow();
+      initAmbient();
+    })();
+  </script>
+</body>
+</html>
