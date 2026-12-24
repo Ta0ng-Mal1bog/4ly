@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Xia</title>
+  <meta property="og:title" content="A Christmas Gift For You, Xia 🎁">
+    <meta property="og:description" content="A special gift for you.">
+    <meta property="og:image" content="https://4ly.vercel.app/og-image.png">
+    <meta property="og:url" content="https://4ly.vercel.app/">
+    <meta property="og:type" content="website">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Playfair Display, Great Vibes, Inter -->
@@ -25,7 +30,7 @@
       --crimson-velvet: #8c1630;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -236,6 +241,20 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-200 selection:text-rose-950">
+
+  <!-- Background Audio (replace src with your hosted MP3/OGG URL or local filename) -->
+  <audio id="bg-music" src="jinglebell.mp3" autoplay loop preload="auto"></audio>
+
+  <!-- Floating Music Toggle Button -->
+  <button
+    id="audio-toggle-btn"
+    type="button"
+    aria-label="Toggle background music"
+    class="fixed top-4 right-4 z-50 inline-flex items-center gap-2 rounded-full border border-amber-300/45 bg-[#240c13]/85 backdrop-blur-md px-3.5 py-2 text-xs font-medium text-amber-100 shadow-lg transition hover:bg-[#3a131f] cursor-pointer"
+  >
+    <span id="audio-icon" aria-hidden="true">🔇</span>
+    <span id="audio-label">Play Music</span>
+  </button>
 
   <!-- Background Atmosphere Layers -->
   <div id="bokeh-layer" aria-hidden="true"></div>
@@ -538,7 +557,51 @@
       const hintOpenBtn = document.getElementById('hint-open-btn');
       const closeGiftBtn = document.getElementById('close-gift-btn');
 
+      const bgMusic = document.getElementById('bg-music');
+      const audioToggleBtn = document.getElementById('audio-toggle-btn');
+      const audioIcon = document.getElementById('audio-icon');
+      const audioLabel = document.getElementById('audio-label');
+
       let isOpening = false;
+      let userPausedAudio = false;
+
+      function syncAudioUI() {
+        const isPlaying = !bgMusic.paused && !bgMusic.muted;
+        audioIcon.textContent = isPlaying ? '🔊' : '🔇';
+        audioLabel.textContent = isPlaying ? 'Music On' : 'Play Music';
+      }
+
+      async function tryStartMusic() {
+        if (userPausedAudio) return;
+        try {
+          bgMusic.muted = false;
+          await bgMusic.play();
+          syncAudioUI();
+          removeUnlockListeners();
+        } catch (_) {
+          syncAudioUI();
+        }
+      }
+
+      const unlockEvents = ['pointerdown', 'keydown', 'touchstart'];
+      function removeUnlockListeners() {
+        unlockEvents.forEach((evt) => document.removeEventListener(evt, tryStartMusic));
+      }
+
+      audioToggleBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (bgMusic.paused) {
+          userPausedAudio = false;
+          await tryStartMusic();
+        } else {
+          userPausedAudio = true;
+          bgMusic.pause();
+          syncAudioUI();
+        }
+      });
+
+      bgMusic.addEventListener('play', syncAudioUI);
+      bgMusic.addEventListener('pause', syncAudioUI);
 
       function initBokeh() {
         const count = window.innerWidth < 640 ? 8 : 14;
@@ -629,6 +692,9 @@
         if (isOpening) return;
         isOpening = true;
 
+        // Opening the gift is a direct user gesture, so music will reliably start here if blocked earlier
+        tryStartMusic();
+
         const rect = openGiftBtn.getBoundingClientRect();
         spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
         giftStage.classList.add('opened');
@@ -662,6 +728,10 @@
       initBokeh();
       initSnow();
       initAmbient();
+
+      // Attempt immediate autoplay on load; unlock on first interaction if blocked
+      tryStartMusic();
+      unlockEvents.forEach((evt) => document.addEventListener(evt, tryStartMusic, { passive: true }));
     })();
   </script>
 </body>
